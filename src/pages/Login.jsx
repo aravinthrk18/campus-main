@@ -12,16 +12,14 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // ✅ Base URL from environment
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-  // ================= NORMAL LOGIN =================
   const handleLogin = async () => {
     try {
-      const res = await axios.post(
-        `${BASE_URL}/api/auth/login`,
-        { email, password }
-      );
+      const res = await axios.post(`${BASE_URL}/api/auth/login`,{
+        email,
+        password,
+      });
 
       const user = res.data.user;
 
@@ -29,34 +27,34 @@ function Login() {
         alert(`You are not authorized as ${role}`);
         return;
       }
+      if (!user.password.startsWith("$2")) {
+  return res.status(400).json({ message: "Password format invalid, re-register user" });
+}
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", user.role);
 
       navigate(`/${user.role}`);
-    } catch (err) {
+    } catch {
       alert("Invalid login");
     }
   };
 
-  // ================= GOOGLE LOGIN =================
   const handleGoogleLogin = async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
       const idToken = await user.getIdToken();
 
-      const res = await axios.post(
-        `${BASE_URL}/api/auth/google`,
-        { token: idToken }
-      );
+      const res = await axios.post(`${BASE_URL}/api/auth/google`, {
+        token: idToken,
+      });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", "student");
 
       navigate("/student");
-    } catch (err) {
-      console.error(err);
+    } catch {
       alert("Google login failed");
     }
   };
@@ -66,35 +64,19 @@ function Login() {
       <div className="login-card">
         <h2>{role === "admin" ? "Admin Login" : "Student Login"}</h2>
 
-        <input
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <input placeholder="Email" value={email} onChange={(e)=>setEmail(e.target.value)} />
+        <input type="password" placeholder="Password" value={password} onChange={(e)=>setPassword(e.target.value)} />
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <button className="login-btn" onClick={handleLogin}>
-          Login
-        </button>
+        <button className="login-btn" onClick={handleLogin}>Login</button>
 
         {role === "student" && (
           <>
             <div className="divider">OR</div>
-
             <button className="login-btn google" onClick={handleGoogleLogin}>
               Sign in with Google
             </button>
 
-            <button
-              className="register-btn"
-              onClick={() => navigate("/register/student")}
-            >
+            <button className="register-btn" onClick={()=>navigate("/register/student")}>
               Create Student Account
             </button>
           </>

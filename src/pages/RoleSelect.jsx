@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import "./RoleSelect.css";
+import "./roleSelect.css";
 
 function RoleSelect() {
   const navigate = useNavigate();
