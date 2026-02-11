@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import "./admindashboard.css";
+import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const [issues, setIssues] = useState([]);
